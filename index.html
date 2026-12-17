@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<!-- Não precisa mexer aqui: a página se monta com o fusionhub.json e com a última versão publicada em Releases. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogo para baixar</title>
+<style>
+@font-face{font-family:Rajdhani;src:url(fonts/Rajdhani-Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:Rajdhani;src:url(fonts/Rajdhani-Medium.ttf);font-weight:500;font-display:swap}
+:root{--bg:#12151c;--panel:#1b202a;--text:#e9ecf1;--muted:#aab3c0;--accent:#FFCC00}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:500 1.15rem/1.5 Rajdhani,"Segoe UI",sans-serif}
+h1,h2,h3{font-weight:700;line-height:1.05;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(2.6rem,8vw,4.5rem)}h2{font-size:2rem;margin-bottom:1rem}h3{font-size:1.5rem}
+p{margin:.4rem 0;max-width:60ch}a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:2.5rem 1.25rem}
+header{background:#090b10}.top{display:grid;gap:2rem;align-items:center;grid-template-columns:1fr 1fr}
+@media(max-width:760px){.top{grid-template-columns:1fr}.top img{order:-1}}
+#frase{font-size:1.35rem;max-width:36ch}#criador strong{color:var(--accent);font-weight:700}
+.buttons{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.5rem}
+.button{padding:.8rem 1.6rem;background:var(--accent);color:#14161c;font-weight:700;font-size:1.35rem;text-decoration:none;border-radius:4px}
+.button:hover{background:#FFDB4D}
+.ghost{background:none;color:var(--text);box-shadow:inset 0 0 0 2px var(--accent)}.ghost:hover{background:#2a3140}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.small{color:var(--muted);font-size:1rem}
+img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:var(--panel)}
+#telas,.steps{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.steps{gap:2.5rem}
+#descricao{white-space:pre-line}ol{padding-left:1.4rem}li{margin:.5rem 0}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div>
+  <h1 id="nome"></h1>
+  <p id="criador" hidden>por <strong></strong></p>
+  <p id="frase"></p>
+  <div class="buttons">
+    <a class="button" id="windows" hidden>Baixar para Windows</a>
+    <a class="button" id="android" hidden>Baixar para Android</a>
+  </div>
+  <p class="small" id="versao" role="status">Procurando a versão mais nova...</p>
+</div><img id="capa" alt=""></div></header>
+<main>
+<section class="wrap"><p id="descricao"></p></section>
+<section class="wrap" id="parte-novidades" hidden><h2>Novidades</h2><ul id="novidades"></ul></section>
+<section class="wrap"><div id="telas"></div></section>
+<section class="wrap"><h2>Como instalar</h2><div class="steps">
+  <div id="como-windows" hidden><h3>No PC</h3><ol>
+    <li>Baixe o zip, clique nele com o botão direito e escolha <strong>Extrair tudo</strong>.</li>
+    <li>Abra <strong id="programa"></strong> na pasta extraída.</li>
+    <li>O Windows pode avisar que não reconhece o aplicativo. Se você baixou por esta página, clique em <strong>Mais informações</strong> e em <strong>Executar assim mesmo</strong>.</li>
+  </ol></div>
+  <div id="como-android" hidden><h3>No Android</h3><ol>
+    <li>Baixe e abra o arquivo. O Android vai pedir permissão para instalar apps do navegador. Permita só se você baixou por esta página.</li>
+    <li>O Google Play Protect pode oferecer uma verificação. Toque em <strong>Verificar app</strong> e espere o resultado.</li>
+  </ol></div>
+  <div id="pela-hub" hidden><h3>Pela Fusion Hub</h3><p>Baixe a <a href="https://paulohenriquexd.github.io/fusion-hub/">Fusion Hub</a> e instale por ela. O jogo se mantém atualizado.</p></div>
+</div></section>
+</main>
+<script>
+const por = id => document.getElementById(id);
+const json = async url => { const r = await fetch(url); if (!r.ok) throw r.status; return r.json(); };
+const dono = location.hostname.split('.')[0], repositorio = location.pathname.split('/')[1];
+
+json('fusionhub.json').then(jogo => {
+  document.title = jogo.nome + ': baixar';
+  por('nome').textContent = jogo.nome;
+  por('frase').textContent = jogo.frase;
+  por('descricao').textContent = jogo.descricao;
+  por('programa').textContent = jogo.programa || '';
+  por('capa').src = jogo.capa;
+  for (const texto of jogo.novidades || []) {
+    const item = document.createElement('li'); item.textContent = texto; por('novidades').append(item);
+    por('parte-novidades').hidden = false;
+  }
+  for (const tela of jogo.telas || []) { const img = new Image(); img.src = tela; img.alt = 'Imagem do jogo'; img.loading = 'lazy'; por('telas').append(img); }
+}).catch(() => { por('nome').textContent = 'Confira o fusionhub.json'; });
+
+json(`https://api.github.com/repos/${dono}/${repositorio}/releases/latest`).then(versao => {
+  for (const [id, fim] of [['windows', '.zip'], ['android', '.apk']]) {
+    const arquivo = versao.assets.find(a => a.name.toLowerCase().endsWith(fim));
+    if (!arquivo) continue;
+    por(id).href = arquivo.browser_download_url;
+    por(id).hidden = por('como-' + id).hidden = false;
+  }
+  const noCelular = /Android/i.test(navigator.userAgent), ambos = !por('windows').hidden && !por('android').hidden;
+  if (ambos) { por(noCelular ? 'windows' : 'android').classList.add('ghost'); if (noCelular) por('windows').before(por('android')); }
+  por('versao').textContent = 'Grátis. Versão ' + versao.tag_name.replace(/^v/, '') + '.';
+}).catch(erro => {
+  por('versao').textContent = erro === 404 ? 'A primeira versão ainda não foi publicada.' : 'Não consegui procurar a versão. ';
+  if (erro !== 404) { const link = document.createElement('a'); link.href = `https://github.com/${dono}/${repositorio}/releases`; link.textContent = 'Ver os arquivos no GitHub'; por('versao').append(link); }
+});
+
+// O nome do criador é o da conta na Fusion Hub; só aparece depois que o jogo é aprovado
+json('https://paulohenriquexd.github.io/fusion-hub/catalogo.json').then(loja => {
+  const inicio = `https://github.com/${dono}/${repositorio}/`.toLowerCase();
+  const jogo = loja.games.find(g => [g.windows, g.android].some(b => b && b.url.toLowerCase().startsWith(inicio)));
+  if (!jogo || !jogo.developer) return;
+  por('criador').hidden = por('pela-hub').hidden = false;
+  por('criador').querySelector('strong').textContent = jogo.developer;
+}).catch(() => {});
+</script>
+</body>
+</html>

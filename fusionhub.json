@@ -1,0 +1,15 @@
+{
+  "id": "teste-robo",
+  "nome": "Teste do robô",
+  "frase": "Uma frase curta que dá vontade de jogar.",
+  "descricao": "Conte em um ou dois parágrafos como é o jogo. Diga se precisa de internet ou de conta.\n\nEste é o segundo parágrafo.",
+  "novidades": [
+    "Primeira versão."
+  ],
+  "capa": "imagens/capa.jpg",
+  "telas": [
+    "imagens/tela1.jpg",
+    "imagens/tela2.jpg"
+  ],
+  "programa": "Teste.exe"
+}
